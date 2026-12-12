@@ -26,6 +26,12 @@ let editing = false;
 
 // ---------- DOM ----------
 const $ = (sel) => document.querySelector(sel);
+
+/** Обрезает строку до max символов, добавляя многоточие. */
+function truncate(str, max = 20) {
+  const s = String(str == null ? '' : str).trim();
+  return s.length > max ? s.slice(0, max).trimEnd() + '…' : s;
+}
 const cloudEl = $('#cloud');
 const cloudEmpty = $('#cloud-empty');
 const listEl = $('#list');
@@ -106,7 +112,9 @@ function renderCloud(list) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `cloud-word who-${g.who || 'both'}`;
-    btn.style.fontSize = (0.82 + imp * 0.55).toFixed(2) + 'rem';
+    // Размер шрифта считает CSS через clamp() по переменной --imp,
+    // чтобы на узких экранах слова не вылезали за пределы блока.
+    btn.style.setProperty('--imp', imp);
     btn.style.opacity = (0.66 + imp * 0.068).toFixed(2);
     btn.style.setProperty('--cw-a', grad[0]);
     btn.style.setProperty('--cw-b', grad[1]);
@@ -165,7 +173,8 @@ function renderList(list) {
     if (g.genre) {
       const genre = document.createElement('span');
       genre.className = 'badge';
-      genre.textContent = g.genre;
+      genre.textContent = truncate(g.genre, 20);
+      genre.title = g.genre;
       meta.appendChild(genre);
     }
 
@@ -513,7 +522,7 @@ onValue(settingsRef, (snap) => applySettings(snap.val()), (err) => {
   console.error(err);
 });
 
-$('#settings-save').addEventListener('click', async () => {
+async function saveSettings() {
   const leadDays = Math.max(1, Math.min(365, Number(setLeadEl.value) || SETTINGS_DEFAULTS.leadDays));
   const freqDays = Math.max(1, Math.min(90, Number(setFreqEl.value) || SETTINGS_DEFAULTS.freqDays));
   setLeadEl.value = leadDays;
@@ -522,13 +531,19 @@ $('#settings-save').addEventListener('click', async () => {
   setMsg.textContent = 'Сохраняю…';
   try {
     await set(settingsRef, { leadDays, freqDays, updatedAt: Date.now() });
+    console.log(`Настройки уведомлений сохранены: leadDays=${leadDays}, freqDays=${freqDays}`);
     setMsg.textContent = `Сохранено: за ${leadDays} дн., раз в ${freqDays} дн.`;
   } catch (err) {
     console.error(err);
     setMsg.className = 'form-msg err';
     setMsg.textContent = 'Ошибка записи. Проверь правила доступа Firebase.';
   }
-});
+}
+
+$('#settings-save').addEventListener('click', saveSettings);
+// Дополнительно автосохранение при изменении поля — на случай, если кнопку не нажали.
+setLeadEl.addEventListener('change', saveSettings);
+setFreqEl.addEventListener('change', saveSettings);
 
 // ============================================================
 // Подписка на Firebase

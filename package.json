@@ -1,0 +1,15 @@
+{
+  "name": "waitinglist",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Интерактивный календарь ожидаемых игр: GitHub Pages + Firebase + Telegram-бот",
+  "scripts": {
+    "notify": "node scripts/notify.js",
+    "notify:test": "node scripts/notify.js --test",
+    "serve": "npx --yes http-server . -p 8080 -c-1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

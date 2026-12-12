@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07060f">
+  <title>WaitingList — календарь ожидаемых игр</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-glyph" aria-hidden="true">△</span>
+        <h1>WAITING<span>LIST</span></h1>
+        <p class="tagline">календарь ожидаемых игр</p>
+      </div>
+
+      <div class="controls">
+        <div class="segmented" id="who-filter" role="group" aria-label="Для кого показывать">
+          <button type="button" data-who="all" class="active">Все</button>
+          <button type="button" data-who="both">Оба</button>
+          <button type="button" data-who="max">Макс</button>
+          <button type="button" data-who="liza">Лиза</button>
+        </div>
+        <button type="button" id="edit-toggle" class="btn btn-ghost">✎ Редактировать</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel cloud-section">
+        <h2 class="section-title"><span class="dot"></span>Облако ожиданий</h2>
+        <div id="cloud" class="cloud"></div>
+        <p id="cloud-empty" class="empty hidden">Пока нет игр в этом фильтре.</p>
+      </section>
+
+      <section class="panel list-section">
+        <h2 class="section-title"><span class="dot"></span>Хронология</h2>
+        <div id="list" class="list"></div>
+        <p id="list-empty" class="empty hidden">Пусто. Добавь игры в режиме редактирования.</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>WaitingList · GitHub Pages + Firebase + Telegram</span>
+      <span id="conn-status" class="status">подключение…</span>
+    </footer>
+  </div>
+
+  <!-- Карточка игры -->
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="Карточка игры">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-close aria-label="Закрыть">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Режим редактирования -->
+  <section id="editor" class="editor hidden" aria-label="Режим редактирования">
+    <div class="editor-inner">
+      <div class="editor-head">
+        <h2>Режим редактирования</h2>
+        <button type="button" id="editor-close" class="btn btn-ghost">Готово</button>
+      </div>
+
+      <form id="game-form" class="game-form" autocomplete="off">
+        <div class="field field-wide">
+          <label for="f-title">Название</label>
+          <input id="f-title" name="title" required placeholder="Например, The Witcher 4">
+        </div>
+
+        <div class="field">
+          <label for="dateType">Тип даты</label>
+          <select id="dateType" name="dateType">
+            <option value="exact">Точная дата</option>
+            <option value="month">Месяц и год</option>
+            <option value="quarter">Квартал</option>
+            <option value="season">Сезон</option>
+            <option value="year" selected>Только год</option>
+          </select>
+        </div>
+
+        <div class="field" id="date-input-wrap"><!-- динамическое поле даты --></div>
+
+        <div class="field">
+          <label for="f-importance">Важность (1–5)</label>
+          <input id="f-importance" name="importance" type="number" min="1" max="5" step="1" value="3">
+        </div>
+
+        <div class="field">
+          <label for="f-who">Кто ждёт</label>
+          <select id="f-who" name="who">
+            <option value="both">Оба</option>
+            <option value="max">Макс</option>
+            <option value="liza">Лиза</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="f-genre">Жанр</label>
+          <input id="f-genre" name="genre" list="genre-presets" placeholder="Action RPG">
+          <datalist id="genre-presets">
+            <option value="Soulslike"></option>
+            <option value="Souls-like"></option>
+            <option value="Platformer"></option>
+            <option value="Action RPG"></option>
+            <option value="Action-adventure"></option>
+            <option value="RPG"></option>
+            <option value="JRPG"></option>
+            <option value="FPS"></option>
+            <option value="Shooter"></option>
+            <option value="Tactical shooter"></option>
+            <option value="Adventure"></option>
+            <option value="Co-op adventure"></option>
+            <option value="Open World"></option>
+            <option value="Metroidvania"></option>
+            <option value="Survival"></option>
+            <option value="Survival horror"></option>
+            <option value="Horror"></option>
+            <option value="Stealth"></option>
+            <option value="Roguelike"></option>
+            <option value="Roguelite"></option>
+            <option value="Strategy"></option>
+            <option value="RTS"></option>
+            <option value="Tactics"></option>
+            <option value="Puzzle"></option>
+            <option value="Simulation"></option>
+            <option value="Racing"></option>
+            <option value="Fighting"></option>
+            <option value="Sports"></option>
+            <option value="MMORPG"></option>
+            <option value="Immersive sim"></option>
+            <option value="Visual novel"></option>
+            <option value="Interactive drama"></option>
+            <option value="Sandbox"></option>
+            <option value="Soulsborne"></option>
+          </datalist>
+        </div>
+
+        <div class="field field-wide">
+          <label for="f-description">Описание</label>
+          <textarea id="f-description" name="description" rows="2" placeholder="Коротко о игре"></textarea>
+        </div>
+
+        <div class="field field-wide">
+          <label for="f-notes">Заметки</label>
+          <textarea id="f-notes" name="notes" rows="2" placeholder="Почему жду, детали"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Добавить игру</button>
+          <button type="button" id="seed-btn" class="btn btn-ghost">Загрузить демо-данные</button>
+          <span id="form-msg" class="form-msg" role="status"></span>
+        </div>
+      </form>
+
+      <div class="editor-list-head">
+        <h3>Добавленные игры</h3>
+        <span id="count" class="count"></span>
+      </div>
+      <div id="editor-list" class="editor-list"></div>
+    </div>
+  </section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+name: Game release notifications
+
+on:
+  schedule:
+    # 00:00 UTC = 03:00 по Москве (ночь). Cron всегда в UTC!
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      test:
+        description: 'Тестовый прогон (отправить сообщение принудительно)'
+        type: boolean
+        default: false
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Send release notifications to Telegram
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FIREBASE_DB_URL: ${{ vars.FIREBASE_DB_URL || 'https://thecleancode-abe25-default-rtdb.firebaseio.com' }}
+          WINDOW_DAYS: '90'
+          NOTIFY_MODE: 'once'
+          FORCE_TEST: ${{ inputs.test }}
+        run: node scripts/notify.js

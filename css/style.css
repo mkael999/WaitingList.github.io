@@ -397,6 +397,36 @@ main { display: flex; flex-direction: column; gap: 26px; margin-top: 26px; }
 .editor-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
 .editor-head h2 { margin: 0; font-family: 'Orbitron', sans-serif; font-size: 18px; letter-spacing: 1px; }
 
+/* ---------------- Настройки уведомлений ---------------- */
+.settings-card {
+  margin-bottom: 26px;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(120deg, rgba(124, 58, 237, 0.12), rgba(56, 189, 248, 0.06));
+}
+
+.settings-head h3 {
+  margin: 0 0 4px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.settings-hint { margin: 0 0 16px; font-size: 13px; color: var(--muted); }
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  align-items: end;
+}
+
+.settings-grid .btn { justify-self: start; }
+.settings-grid .form-msg { align-self: center; }
+
 .game-form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: 26px; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field-wide { grid-column: 1 / -1; }
@@ -464,6 +494,7 @@ main { display: flex; flex-direction: column; gap: 26px; margin-top: 26px; }
   .topbar { flex-direction: column; align-items: stretch; }
   .controls { justify-content: space-between; }
   .game-form { grid-template-columns: 1fr; }
+  .settings-grid { grid-template-columns: 1fr; }
   .row-meta { flex-direction: column; align-items: flex-end; gap: 6px; }
   .segmented button { padding: 7px 11px; font-size: 12px; }
 }

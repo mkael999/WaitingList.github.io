@@ -69,6 +69,25 @@
         <button type="button" id="editor-close" class="btn btn-ghost">Готово</button>
       </div>
 
+      <div class="settings-card">
+        <div class="settings-head">
+          <h3>Уведомления в Telegram</h3>
+          <p class="settings-hint">Как часто и за сколько предупреждать о предстоящих релизах.</p>
+        </div>
+        <div class="settings-grid">
+          <div class="field">
+            <label for="s-lead">Предупреждать за (дней)</label>
+            <input id="s-lead" type="number" min="1" max="365" step="1" value="90">
+          </div>
+          <div class="field">
+            <label for="s-freq">Частота оповещений (раз в N дней)</label>
+            <input id="s-freq" type="number" min="1" max="90" step="1" value="7">
+          </div>
+          <button type="button" id="settings-save" class="btn btn-primary">Сохранить настройки</button>
+          <span id="settings-msg" class="form-msg" role="status"></span>
+        </div>
+      </div>
+
       <form id="game-form" class="game-form" autocomplete="off">
         <div class="field field-wide">
           <label for="f-title">Название</label>

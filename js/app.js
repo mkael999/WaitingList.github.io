@@ -17,6 +17,7 @@ import { initBackground } from './background.js';
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 const gamesRef = ref(db, 'games');
+const settingsRef = ref(db, 'settings');
 
 // ---------- Состояние ----------
 let games = [];        // [{ id, title, dateType, date, importance, who, genre, description, notes }]
@@ -39,6 +40,9 @@ const form = $('#game-form');
 const dateWrap = $('#date-input-wrap');
 const dateTypeSel = $('#dateType');
 const formMsg = $('#form-msg');
+const setLeadEl = $('#s-lead');
+const setFreqEl = $('#s-freq');
+const setMsg = $('#settings-msg');
 
 initBackground($('#bg'));
 
@@ -488,6 +492,42 @@ $('#who-filter').addEventListener('click', (e) => {
     b.classList.toggle('active', b === btn);
   });
   render();
+});
+
+// ============================================================
+// Настройки уведомлений (/settings)
+// ============================================================
+
+const SETTINGS_DEFAULTS = { leadDays: 90, freqDays: 7 };
+
+function applySettings(s) {
+  s = s || {};
+  const lead = Number(s.leadDays) > 0 ? Number(s.leadDays) : SETTINGS_DEFAULTS.leadDays;
+  const freq = Number(s.freqDays) > 0 ? Number(s.freqDays) : SETTINGS_DEFAULTS.freqDays;
+  // Не затираем поле, если пользователь прямо сейчас его редактирует.
+  if (document.activeElement !== setLeadEl) setLeadEl.value = lead;
+  if (document.activeElement !== setFreqEl) setFreqEl.value = freq;
+}
+
+onValue(settingsRef, (snap) => applySettings(snap.val()), (err) => {
+  console.error(err);
+});
+
+$('#settings-save').addEventListener('click', async () => {
+  const leadDays = Math.max(1, Math.min(365, Number(setLeadEl.value) || SETTINGS_DEFAULTS.leadDays));
+  const freqDays = Math.max(1, Math.min(90, Number(setFreqEl.value) || SETTINGS_DEFAULTS.freqDays));
+  setLeadEl.value = leadDays;
+  setFreqEl.value = freqDays;
+  setMsg.className = 'form-msg';
+  setMsg.textContent = 'Сохраняю…';
+  try {
+    await set(settingsRef, { leadDays, freqDays, updatedAt: Date.now() });
+    setMsg.textContent = `Сохранено: за ${leadDays} дн., раз в ${freqDays} дн.`;
+  } catch (err) {
+    console.error(err);
+    setMsg.className = 'form-msg err';
+    setMsg.textContent = 'Ошибка записи. Проверь правила доступа Firebase.';
+  }
 });
 
 // ============================================================
